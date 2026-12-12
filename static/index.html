@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>eighty days — Group Negotiator AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --surface-soft: #F3EFE9;
+      --border: #E7E1D8;
+      --ink: #181615;
+      --muted: #6E675F;
+      --accent: #D95338;
+      --accent-soft: #FDECE8;
+      --sage: #1E7A56;
+      --sage-soft: #E6F4EE;
+      --amber: #B45309;
+      --amber-soft: #FEF3C7;
+      --shadow-sm: 0 2px 8px rgba(24, 22, 21, 0.05);
+      --shadow-lg: 0 14px 36px rgba(24, 22, 21, 0.14);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top Editorial Header */
+    header {
+      height: 62px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 1.75rem;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1;
+    }
+
+    .logo span {
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    .feature-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--surface-soft);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar-stack {
+      display: flex;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid var(--surface);
+      margin-left: -8px;
+      display: grid;
+      place-items: center;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .avatar:first-child {
+      margin-left: 0;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-soft);
+    }
+
+    /* Main Split Workspace */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 460px 1fr;
+      overflow: hidden;
+    }
+
+    /* Left Panel */
+    .left-panel {
+      background: var(--bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-top {
+      padding: 16px 20px 12px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .trip-title {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 1.65rem;
+      margin: 0 0 4px;
+      font-weight: 400;
+    }
+
+    .trip-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px 28px;
+    }
+
+    /* Day Filter Pills */
+    .day-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .day-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .day-pill.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .summary-card {
+      background: linear-gradient(135deg, #FFFDF9 0%, #F7F2EA 100%);
+      border-color: #E2D9CB;
+    }
+
+    .summary-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .conflict-box {
+      margin-top: 10px;
+      background: var(--amber-soft);
+      border: 1px solid #FDE68A;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      color: #78350F;
+    }
+
+    .conflict-box ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+
+    /* Day Section & Stop Timeline */
+    .day-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 10px;
+    }
+
+    .day-heading {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .day-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .km-tag {
+      font-size: 0.75rem;
+      color: var(--muted);
+      background: var(--surface-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .stop-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      position: relative;
+    }
+
+    .stop-card:hover {
+      transform: translateY(-2px);
+      border-color: #CFC6B8;
+      box-shadow: 0 6px 18px rgba(24, 22, 21, 0.08);
+    }
+
+    .stop-card.rag-pick {
+      border-color: #A7DFC5;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F4FBF8 100%);
+    }
+
+    .stop-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .stop-time {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stop-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .stop-meta {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+    }
+
+    .chip {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--muted);
+    }
+
+    .chip.rag {
+      background: var(--sage-soft);
+      color: var(--sage);
+    }
+
+    .chip.warn {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .rationale {
+      font-size: 0.79rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    /* Board & Members Interactive Cards */
+    .section-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 14px 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .member-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .budget-toggle {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .budget-toggle:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .pin-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .react-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--ink);
+      transition: all 0.12s ease;
+    }
+
+    .react-btn:hover {
+      background: var(--surface-soft);
+    }
+
+    .react-btn.vetoed {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Right Panel: Full-Height Map + Floating Chat Dock */
+    .map-stage {
+      position: relative;
+      height: 100%;
+      width: 100%;
+    }
+
+    #map {
+      height: 100%;
+      width: 100%;
+      z-index: 1;
+    }
+
+    .map-legend {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 10;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-sm);
+      font-size: 0.76rem;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+
+    /* Floating Conversational Bar */
+    .chat-dock {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(680px, calc(100% - 36px));
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .prompt-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .prompt-chip {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.15s ease;
+    }
+
+    .prompt-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .chat-box {
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 6px 6px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .chat-box input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-size: 0.88rem;
+      color: var(--ink);
+      outline: none;
+      font-family: inherit;
+    }
+
+    .chat-box input::placeholder {
+      color: #9A9288;
+    }
+
+    /* Custom Numbered Map Pin */
+    .custom-pin {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.76rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2.5px solid #fff;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    /* Modal for Paste / Add Pin */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 22, 21, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      place-items: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: grid;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 22px;
+      width: min(440px, 92vw);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal h3 {
+      font-family: 'Instrument Serif', serif;
+      font-size: 1.5rem;
+      margin: 0 0 6px;
+      font-weight: 400;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .form-grid input,
+    .form-grid select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.84rem;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: 52% 48%;
+      }
+
+      .left-panel {
+        border-right: none;
+        border-top: 1px solid var(--border);
+        order: 2;
+      }
+
+      .map-stage {
+        order: 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">eighty <span>days</span></div>
+      <div class="feature-pill">Group Negotiator AI</div>
+    </div>
+    <div class="header-meta">
+      <div class="avatar-stack" id="header-avatars"></div>
+      <button class="btn-secondary" onclick="openAddModal()">+ Paste Place</button>
+      <button class="btn-primary" onclick="runNegotiator()">✨ Re-Balance Plan</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="left-panel">
+      <div class="panel-top">
+        <h1 class="trip-title">Goa with the Crew</h1>
+        <div class="trip-sub" id="trip-subtitle">3 Days · 4 Travelers · Taste & Trust Negotiated</div>
+        <div class="tabs">
+          <button class="tab-btn active" id="tab-plan" onclick="switchTab('plan')">Group Itinerary</button>
+          <button class="tab-btn" id="tab-board" onclick="switchTab('board')">Shared Board & Votes</button>
+        </div>
+      </div>
+
+      <div class="panel-scroll">
+        <div id="view-plan">
+          <div class="day-pills" id="day-pills"></div>
+          <div id="plan-output"></div>
+        </div>
+
+        <div id="view-board" style="display:none;">
+          <div class="section-label">
+            <span>Travelers (Click budget to toggle)</span>
+          </div>
+          <div id="members-list"></div>
+
+          <div class="section-label">
+            <span>Pinned Ideas (Vote or Veto live)</span>
+          </div>
+          <div id="pins-list"></div>
+        </div>
+      </div>
+    </aside>
+
+    <section class="map-stage">
+      <div id="map"></div>
+      <div class="map-legend" id="map-legend"></div>
+
+      <div class="chat-dock">
+        <div class="prompt-chips">
+          <button class="prompt-chip" onclick="quickPrompt('Make it more budget friendly for Rohan')">💸 Budget-friendly
+            for Rohan</button>
+          <button class="prompt-chip" onclick="quickPrompt('Keep it relaxed and less packed')">🌿 Less packed &
+            relaxed</button>
+          <button class="prompt-chip" onclick="quickPrompt('Strict vegan options everywhere')">🥗 Strict vegan
+            filter</button>
+          <button class="prompt-chip" onclick="resetTrip()">↺ Reset trip</button>
+        </div>
+        <div class="chat-box">
+          <input id="chat-input" placeholder="Ask Eighty Days to re-negotiate (e.g., 'Drop pricey spots for Rohan')..."
+            onkeydown="if(event.key==='Enter') renegotiate()" />
+          <button class="btn-primary" onclick="renegotiate()">Negotiate</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Quick Add Place Modal -->
+  <div class="modal-backdrop" id="add-modal">
+    <div class="modal">
+      <h3>Drop a new place onto the board</h3>
+      <div style="font-size:0.8rem;color:var(--muted);">Simulate pasting a WhatsApp forward or Reel link into the shared
+        trip.</div>
+      <div class="form-grid">
+        <input id="new-name" class="full" placeholder="Place name (e.g., Sakana Japanese Izakaya)" />
+        <input id="new-area" placeholder="Area (e.g., Anjuna)" value="Anjuna" />
+        <select id="new-cat">
+          <option value="restaurant">Restaurant</option>
+          <option value="cafe">Cafe</option>
+          <option value="beach">Beach</option>
+          <option value="culture">Culture</option>
+          <option value="nightlife">Nightlife</option>
+        </select>
+        <select id="new-price">
+          <option value="1">$ Budget</option>
+          <option value="2" selected>$$ Mid-Range</option>
+          <option value="3">$$$ Splurge</option>
+        </select>
+        <select id="new-by">
+          <option value="sarah">Pinned by Sarah</option>
+          <option value="arjun">Pinned by Arjun</option>
+          <option value="maya">Pinned by Maya</option>
+          <option value="rohan">Pinned by Rohan</option>
+        </select>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+        <button class="btn-secondary" onclick="closeAddModal()">Cancel</button>
+        <button class="btn-primary" onclick="addCustomPin()">Add & Re-Negotiate</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    let originalTrip = null;
+    let tripData = null;
+    let lastItinerary = null;
+    let selectedDay = 'all';
+
+    const avatarColors = { sarah: '#D95338', arjun: '#2563EB', maya: '#1E7A56', rohan: '#9333EA' };
+    const dayColors = ['#D95338', '#1E7A56', '#2563EB', '#9333EA'];
+
+    // Clean editorial Voyager map tiles
+    const map = L.map('map', { zoomControl: false }).setView([15.42, 73.85], 10);
+    L.control.zoom({ position: 'topleft' }).addTo(map);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 19
+    }).addTo(map);
+    let mapLayer = L.layerGroup().addTo(map);
+    let markerRegistry = {};
+
+    async function init() {
+      const res = await fetch('/api/v1/sample-trip');
+      originalTrip = await res.json();
+      tripData = JSON.parse(JSON.stringify(originalTrip));
+      renderHeaderAndBoard();
+      await runNegotiator();
+    }
+
+    function resetTrip() {
+      tripData = JSON.parse(JSON.stringify(originalTrip));
+      selectedDay = 'all';
+      document.getElementById('chat-input').value = '';
+      renderHeaderAndBoard();
+      runNegotiator();
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tab-plan').classList.toggle('active', tab === 'plan');
+      document.getElementById('tab-board').classList.toggle('active', tab === 'board');
+      document.getElementById('view-plan').style.display = tab === 'plan' ? 'block' : 'none';
+      document.getElementById('view-board').style.display = tab === 'board' ? 'block' : 'none';
+    }
+
+    function renderHeaderAndBoard() {
+      document.getElementById('header-avatars').innerHTML = tripData.members.map(m => `
+        <div class="avatar" title="${m.name}" style="background:${avatarColors[m.user_id] || '#444'}">${m.name[0]}</div>
+      `).join('');
+
+      document.getElementById('trip-subtitle').textContent =
+        `${tripData.num_days} Days · ${tripData.members.length} Travelers · ${tripData.pins.length} Pinned Ideas`;
+
+      document.getElementById('members-list').innerHTML = tripData.members.map((m, idx) => `
+        <div class="card">
+          <div class="member-row">
+            <div class="member-left">
+              <div class="avatar" style="margin:0;background:${avatarColors[m.user_id] || '#444'}">${m.name[0]}</div>
+              <div>
+                <div style="font-weight:700;font-size:0.88rem;">${m.name}</div>
+                <div style="font-size:0.74rem;color:var(--muted);">${m.walking_pace} pace · ${m.dietary.length ? m.dietary.join(', ') : 'no restrictions'}</div>
+              </div>
+            </div>
+            <button class="budget-toggle" onclick="cycleBudget(${idx})" title="Click to change budget tier">
+              ${'$'.repeat(m.budget_tier)}
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('pins-list').innerHTML = tripData.pins.map((p, idx) => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <div style="font-weight:700;font-size:0.9rem;">${p.name}</div>
+              <div style="font-size:0.75rem;color:var(--muted);">${p.area} · ${p.category} · ${'$'.repeat(p.price_tier)}</div>
+            </div>
+            <span class="chip">by ${p.added_by}</span>
+          </div>
+          <div style="font-size:0.74rem;color:var(--muted);margin-top:5px;">${p.source_note || ''}</div>
+          <div class="pin-actions">
+            <button class="react-btn" onclick="upvotePin(${idx})">👍 Upvote (${p.upvotes.length})</button>
+            <button class="react-btn ${p.vetoes.length ? 'vetoed' : ''}" onclick="toggleVeto(${idx})">👎 Veto (${p.vetoes.length})</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function cycleBudget(memberIdx) {
+      const m = tripData.members[memberIdx];
+      m.budget_tier = (m.budget_tier % 3) + 1;
+      renderHeaderAndBoard();
+      runNegotiator();
+    }
+
+    function upvotePin(pinIdx) {
+      tripData.pins[pinIdx].upvotes.push('you');
+      renderHeaderAndBoard();
+      runNegotiator();
+    }
+
+    function toggleVeto(pinIdx) {
+      const p = tripData.pins[pinIdx];
+      if (p.vetoes.length) p.vetoes = [];
+      else p.vetoes = ['rohan'];
+      renderHeaderAndBoard();
+      runNegotiator();
+    }
+
+    async function runNegotiator() {
+      const res = await fetch('/api/v1/negotiate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(tripData)
+      });
+      lastItinerary = await res.json();
+      renderItinerary(lastItinerary);
+    }
+
+    function quickPrompt(text) {
+      document.getElementById('chat-input').value = text;
+      renegotiate();
+    }
+
+    async function renegotiate() {
+      const instruction = document.getElementById('chat-input').value.trim();
+      if (!instruction || !lastItinerary) return;
+      const res = await fetch('/api/v1/renegotiate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          trip_id: tripData.trip_id,
+          instruction,
+          current_request: tripData,
+          current_itinerary: lastItinerary
+        })
+      });
+      lastItinerary = await res.json();
+      switchTab('plan');
+      renderItinerary(lastItinerary);
+    }
+
+    function filterDay(dayVal) {
+      selectedDay = dayVal;
+      renderItinerary(lastItinerary);
+    }
+
+    function focusStop(pinId, lat, lng) {
+      map.flyTo([lat, lng], 14, { duration: 0.7 });
+      if (markerRegistry[pinId]) markerRegistry[pinId].openPopup();
+    }
+
+    function renderItinerary(data) {
+      mapLayer.clearLayers();
+      markerRegistry = {};
+      const bounds = [];
+
+      // Day filter pills
+      document.getElementById('day-pills').innerHTML =
+        `<button class="day-pill ${selectedDay === 'all' ? 'active' : ''}" onclick="filterDay('all')">All Days</button>` +
+        data.days.map(d => `
+          <button class="day-pill ${selectedDay === d.day ? 'active' : ''}" onclick="filterDay(${d.day})">
+            Day ${d.day} · ${d.day_of_week}
+          </button>
+        `).join('');
+
+      // Map legend
+      document.getElementById('map-legend').innerHTML = data.days.map((d, idx) => `
+        <div class="legend-item">
+          <span class="day-dot" style="background:${dayColors[idx % dayColors.length]}"></span>
+          Day ${d.day}
+        </div>
+      `).join('');
+
+      let html = `
+        <div class="card summary-card">
+          <div class="summary-title">
+            <span>Consensus Route Ready</span>
+            <span class="chip rag">AI Balanced</span>
+          </div>
+          <div style="font-size:0.82rem;color:var(--ink);line-height:1.45;">${data.summary}</div>
+          ${data.renegotiation_note ? `<div style="margin-top:8px;font-size:0.78rem;color:var(--accent);font-weight:600;">✨ ${data.renegotiation_note}</div>` : ''}
+          ${data.conflicts_resolved.length ? `
+            <div class="conflict-box">
+              <b>Resolved ${data.conflicts_resolved.length} group conflict(s):</b>
+              <ul>${data.conflicts_resolved.map(c => `<li>${c}</li>`).join('')}</ul>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      data.days.forEach((d, idx) => {
+        if (selectedDay !== 'all' && selectedDay !== d.day) return;
+        const color = dayColors[idx % dayColors.length];
+        const latlngs = [];
+
+        html += `
+          <div class="day-header">
+            <div class="day-heading">
+              <span class="day-dot" style="background:${color}"></span>
+              Day ${d.day} · ${d.day_of_week}
+            </div>
+            <span class="km-tag">${d.total_route_km} km route</span>
+          </div>
+        `;
+
+        if (!d.stops.length) {
+          html += `<div class="card" style="font-size:0.8rem;color:var(--muted);">Open free day — add more pins or relax!</div>`;
+        }
+
+        d.stops.forEach((s, stopIdx) => {
+          latlngs.push([s.lat, s.lng]);
+          bounds.push([s.lat, s.lng]);
+
+          const icon = L.divIcon({
+            className: '',
+            html: `<div class="custom-pin" style="background:${s.is_rag_compromise ? '#1E7A56' : color}">${stopIdx + 1}</div>`,
+            iconSize: [28, 28],
+            iconAnchor: [14, 14]
+          });
+          const marker = L.marker([s.lat, s.lng], { icon })
+            .bindPopup(`
+              <div style="font-family:'Plus Jakarta Sans',sans-serif;min-width:170px;">
+                <div style="font-size:0.7rem;font-weight:700;color:${color};text-transform:uppercase;">Day ${d.day} · ${s.time}</div>
+                <div style="font-weight:700;font-size:0.92rem;margin:2px 0;">${s.name}</div>
+                <div style="font-size:0.76rem;color:#666;">${s.area} · ${'$'.repeat(s.price_tier)}</div>
+              </div>
+            `)
+            .addTo(mapLayer);
+          markerRegistry[s.pin_id] = marker;
+
+          html += `
+            <div class="stop-card ${s.is_rag_compromise ? 'rag-pick' : ''}" onclick="focusStop('${s.pin_id}', ${s.lat}, ${s.lng})">
+              <div class="stop-top">
+                <div>
+                  <div class="stop-time">${s.time} · Stop ${stopIdx + 1}</div>
+                  <div class="stop-name">${s.name}</div>
+                </div>
+                <span class="chip">${'$'.repeat(s.price_tier)}</span>
+              </div>
+              <div class="stop-meta">
+                <span class="chip">${s.area}</span>
+                <span class="chip">${s.category}</span>
+                ${s.is_rag_compromise ? '<span class="chip rag">✦ Curated Playlist RAG</span>' : ''}
+              </div>
+              <div class="rationale">${s.rationale}</div>
+            </div>
+          `;
+        });
+
+        if (latlngs.length > 1) {
+          L.polyline(latlngs, { color, weight: 3.5, opacity: 0.78, dashArray: '6, 8' }).addTo(mapLayer);
+        }
+      });
+
+      document.getElementById('plan-output').innerHTML = html;
+      if (bounds.length) map.fitBounds(bounds, { padding: [55, 55] });
+    }
+
+    function openAddModal() { document.getElementById('add-modal').classList.add('open'); }
+    function closeAddModal() { document.getElementById('add-modal').classList.remove('open'); }
+
+    function addCustomPin() {
+      const name = document.getElementById('new-name').value.trim();
+      if (!name) return;
+      const area = document.getElementById('new-area').value.trim() || 'Anjuna';
+      const category = document.getElementById('new-cat').value;
+      const price_tier = parseInt(document.getElementById('new-price').value, 10);
+      const added_by = document.getElementById('new-by').value;
+
+      // Place near North Goa / Panjim depending on area text
+      const isSouth = area.toLowerCase().includes('south') || area.toLowerCase().includes('palolem');
+      const isPanjim = area.toLowerCase().includes('panjim') || area.toLowerCase().includes('fontainhas');
+      const lat = isSouth ? 15.015 + Math.random() * 0.01 : (isPanjim ? 15.495 + Math.random() * 0.008 : 15.588 + Math.random() * 0.015);
+      const lng = isSouth ? 74.020 + Math.random() * 0.01 : (isPanjim ? 73.826 + Math.random() * 0.008 : 73.750 + Math.random() * 0.015);
+
+      tripData.pins.push({
+        pin_id: 'custom_' + Date.now(),
+        name,
+        lat,
+        lng,
+        area,
+        category,
+        price_tier,
+        dietary_tags: ['vegetarian', 'vegan'],
+        vibe_tags: ['cozy', 'local', 'chill'],
+        closed_days: [],
+        avg_duration_mins: 75,
+        added_by,
+        upvotes: [added_by, 'maya'],
+        vetoes: [],
+        source_note: 'Pasted live in sandbox'
+      });
+
+      document.getElementById('new-name').value = '';
+      closeAddModal();
+      renderHeaderAndBoard();
+      switchTab('plan');
+      runNegotiator();
+    }
+
+    init();
+  </script>
+</body>
+
+</html>
